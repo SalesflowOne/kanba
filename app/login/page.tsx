@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/lib/supabase';
-import { getOwebAccountUrl, getOwebSignupUrl } from '@/lib/oweb';
+import { getOwebAccountUrl, getOwebContinueUrl, getOwebSignupUrl } from '@/lib/oweb';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
@@ -17,8 +17,8 @@ import { useTheme } from 'next-themes';
 import { ShineBorder } from '@/src/components/magicui/shine-border';
 
 /**
- * Sign in on Kanba with the shared OneID / One OS auth.
- * Stays on this origin and routes to /dashboard — does not bounce to oweb.one.
+ * Product sign-in page (Google-style): authenticate with OneID here, then enter
+ * Kanba's app flow (/dashboard). Optional central picker: getOwebContinueUrl().
  */
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -113,8 +113,8 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl">Sign in to Kanba</CardTitle>
           <CardDescription>
-            Use your OneID (same Google, GitHub, or email as OWeb). You stay here
-            and land on your Kanba dashboard.
+            Use your OneID (same Google, GitHub, or email as OWeb). After you
+            sign in, you continue into Kanba — not the OWeb control plane.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -203,23 +203,23 @@ export default function LoginPage() {
               </Link>
             </div>
             <p className="text-xs text-muted-foreground pt-2">
-              Prefer the control plane?{' '}
+              Prefer the OWeb account picker?{' '}
+              <a href={getOwebContinueUrl()} className="text-primary hover:underline">
+                Sign in on OWeb
+              </a>
+              {' '}(returns here via SSO)
+              {' · '}
               <a
                 href={getOwebAccountUrl()}
                 className="text-primary hover:underline"
                 target="_blank"
                 rel="noreferrer"
               >
-                OWeb account
+                Account settings
               </a>
               {' · '}
-              <a
-                href={getOwebSignupUrl()}
-                className="text-primary hover:underline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Sign up on OWeb
+              <a href={getOwebSignupUrl()} className="text-primary hover:underline">
+                Create OneID
               </a>
             </p>
           </div>
