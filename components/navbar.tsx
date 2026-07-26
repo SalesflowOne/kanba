@@ -151,9 +151,11 @@ export function Navbar({ user, onSignOut, loading = false }: NavbarProps) {
               </>
             ) : (
               <div className="flex items-center space-x-2">
-                
+                <Button asChild size="xs" variant="ghost">
+                  <Link href="/login">Sign in</Link>
+                </Button>
                 <Button asChild size="xs">
-                  <Link href="/signup">Get Started</Link>
+                  <Link href="/login">Continue with OWeb</Link>
                 </Button>
               </div>
             )}

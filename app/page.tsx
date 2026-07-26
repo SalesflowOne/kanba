@@ -111,8 +111,8 @@ export default function Home() {
         { text: "All Core Features", available: true },
       ],
       button: {
-        text: user ? "Go to Dashboard" : "Get Started",
-        href: user ? "/dashboard" : "/signup",
+        text: user ? "Go to Dashboard" : "Continue with OWeb",
+        href: user ? "/dashboard" : "/login",
         variant: "outline" as "outline",
       },
     },
@@ -138,7 +138,7 @@ export default function Home() {
       ],
       button: {
         text: "Upgrade to Pro",
-        href: user ? "/dashboard/billing" : "/signup",
+        href: user ? "/dashboard/billing" : "/login",
         variant: "default" as "default",
       },
     },
@@ -240,8 +240,8 @@ export default function Home() {
             ) : (
               <>
                 <Button size="lg" asChild>
-                  <Link href="/signup">
-                    Get Started Free
+                  <Link href="/login">
+                    Continue with OWeb
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -580,8 +580,8 @@ export default function Home() {
           </p>
           <div className="mt-6 z-[50] relative">
             <Button size="lg" asChild>
-              <Link href="/signup" className="group flex items-center">
-                Get Started for Free
+              <Link href="/login" className="group flex items-center">
+                Continue with OWeb
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-2" />
               </Link>
             </Button>
