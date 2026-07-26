@@ -32,6 +32,8 @@ interface NavbarProps {
   user?: {
     id: string;
     email: string;
+    one_id?: string | null;
+    one_id_display?: string | null;
     full_name?: string;
     avatar_url?: string;
   } | null;
@@ -122,7 +124,11 @@ export function Navbar({ user, onSignOut, loading = false }: NavbarProps) {
                   <DropdownMenuContent className="w-56" align="end" forceMount>
                     <div className="flex items-center justify-start gap-2 p-2">
                       <div className="flex flex-col space-y-1 leading-none">
-                        {user.full_name && <p className="font-medium">{user.full_name}</p>}
+                        {(user.one_id_display || user.full_name) && (
+                          <p className="font-medium">
+                            {user.one_id_display || user.full_name}
+                          </p>
+                        )}
                         <p className="w-[200px] truncate text-sm text-muted-foreground">
                           {user.email}
                         </p>

@@ -52,6 +52,8 @@ enum StripeOrderStatus {
 model Profile {
   id                  String             @id @default(cuid())
   email               String             @unique
+  /// Constellation OneID handle projection (canonical on One OS)
+  one_id              String?            @unique
   full_name           String?
   avatar_url          String?
   subscription_status SubscriptionStatus @default(free)

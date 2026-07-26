@@ -63,8 +63,8 @@ export default function SignUpPage() {
           </div>
           <CardTitle className="text-2xl">Get started with Kanba</CardTitle>
           <CardDescription>
-            Kanba uses your OWeb account. Continue with OWeb if you already have one —
-            you do not need a separate Kanba signup.
+            Kanba uses your OneID (OWeb constellation account). Continue with OWeb if you
+            already have one — you do not need a separate Kanba signup.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
