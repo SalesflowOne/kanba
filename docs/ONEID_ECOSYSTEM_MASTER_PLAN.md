@@ -180,8 +180,8 @@ ao_workspace_app_grants (
 
 ## Product UX rules
 
-1. CTAs say **Continue with OWeb / OneID**, never “Create a Kanba account” as primary.
-2. Signup on a satellite redirects or federates to OneID creation.
+1. Each product has its own sign-in page (Google-style). After auth, enter **that app’s** flow — not the OWeb control plane.
+2. Optional central OneID picker uses `oweb.one/login?launch={app_id}` and SSO-returns to the product.
 3. Settings show **OneID** (`@handle`) as the username everywhere.
 4. Team invite UI copy: “Invite by email — they’ll use their OneID.”
 5. Workspace admin UI (OWeb): assign **app grants** separately from directory membership.

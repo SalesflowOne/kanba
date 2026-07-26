@@ -1,6 +1,10 @@
 /**
  * OWeb control-plane helpers for constellation satellites.
  * Identity = OneID (see docs/ONEID_ECOSYSTEM_MASTER_PLAN.md).
+ *
+ * Auth UX (Google-style):
+ * - Product has its own `/login` → after auth, enter **this app** (`/dashboard`).
+ * - Optional central OneID picker: `oweb.one/login?launch=kanba` → SSO back here.
  */
 
 export function getOwebUrl(): string {
@@ -12,18 +16,18 @@ export function getOwebUrl(): string {
 }
 
 /**
- * OWeb App Store entry (SSO launch from control plane).
- * Prefer in-app Kanba `/login` for product CTAs — OWeb `redirect` is internal-only
- * and will not return users to Kanba automatically.
+ * Central OneID login that **returns into Kanba** via App Store SSO.
+ * Prefer product `/login` for Kanba CTAs; use this for account-picker / control-plane entry.
  */
 export function getOwebContinueUrl(): string {
-  const redirect = encodeURIComponent('/apps');
-  return `${getOwebUrl()}/login?redirect=${redirect}`;
+  const params = new URLSearchParams({ launch: OWEB_APP_ID });
+  return `${getOwebUrl()}/login?${params.toString()}`;
 }
 
 /** Create a OneID on OWeb (not a Kanba-only account). */
 export function getOwebSignupUrl(): string {
-  return `${getOwebUrl()}/signup`;
+  const params = new URLSearchParams({ launch: OWEB_APP_ID });
+  return `${getOwebUrl()}/signup?${params.toString()}`;
 }
 
 /** Manage OneID / personal account on OWeb. */
