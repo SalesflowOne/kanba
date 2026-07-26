@@ -22,5 +22,10 @@ export function getOwebSignupUrl(): string {
   return `${getOwebUrl()}/signup`;
 }
 
+/** Manage OneID / personal account on OWeb. */
+export function getOwebAccountUrl(): string {
+  return `${getOwebUrl()}/account`;
+}
+
 /** App Store / SSO app_id for this satellite. */
 export const OWEB_APP_ID = 'kanba';

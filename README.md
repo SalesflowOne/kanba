@@ -68,9 +68,11 @@ Kanba is a satellite app in the **OWeb** multi-app ecosystem.
 
 Master plan (identity, invites, app grants, phases):
 
-→ [`docs/ONEID_ECOSYSTEM_MASTER_PLAN.md`](./docs/ONEID_ECOSYSTEM_MASTER_PLAN.md)
+→ [`docs/ONEID_ECOSYSTEM_MASTER_PLAN.md`](./docs/ONEID_ECOSYSTEM_MASTER_PLAN.md)  
+→ [`docs/SATELLITE_ONBOARDING_KIT.md`](./docs/SATELLITE_ONBOARDING_KIT.md)  
+→ [`docs/ONEID_PHASE6_HARDENING.md`](./docs/ONEID_PHASE6_HARDENING.md)
 
-Keep that doc in sync with `SalesflowOne/OWeb-Intelligence` (`docs/ONEID_ECOSYSTEM_MASTER_PLAN.md`).
+Keep those docs in sync with `SalesflowOne/OWeb-Intelligence`.
 
 # Deployment Guide
 

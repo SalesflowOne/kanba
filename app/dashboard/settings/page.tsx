@@ -11,12 +11,17 @@ import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { formatOneId } from "@/lib/oneid";
+import { getOwebAccountUrl } from "@/lib/oweb";
+import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { user, loading } = useUser();
   const [saving, setSaving] = useState(false);
   const [localName, setLocalName] = useState(user?.full_name || "");
+  const [oneId, setOneId] = useState<string | null>(user?.one_id || null);
 
   const form = useForm({
     defaultValues: {
@@ -27,18 +32,20 @@ export default function SettingsPage() {
     },
   });
 
-  // Settings sayfası her açıldığında Supabase'den güncel profil bilgisini çek
   useEffect(() => {
     async function fetchProfile() {
       if (!user?.id) return;
       const { data, error } = await supabase
         .from("kb_profiles")
-        .select("full_name")
+        .select("full_name, one_id")
         .eq("id", user.id)
         .single();
-      if (!error && data?.full_name) {
-        setLocalName(data.full_name);
-        form.setValue("full_name", data.full_name);
+      if (!error && data) {
+        if (data.full_name) {
+          setLocalName(data.full_name);
+          form.setValue("full_name", data.full_name);
+        }
+        if (data.one_id) setOneId(data.one_id);
       }
     }
     fetchProfile();
@@ -60,11 +67,12 @@ export default function SettingsPage() {
     }
   }
 
+  const oneIdDisplay = formatOneId(oneId || user?.one_id) || user?.one_id_display;
+
   return (
     <div className="max-w-lg mx-auto py-10 space-y-8">
       <h1 className="text-2xl font-bold mb-6">Settings</h1>
 
-      {/* Theme Toggle */}
       <div className="flex items-center justify-between p-4 border rounded-xl bg-muted/30">
         <span className="font-medium">Theme</span>
         <div className="flex items-center gap-2">
@@ -78,7 +86,6 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* User Info */}
       <div className="flex items-center gap-4 p-4 border rounded-xl bg-muted/30">
         <Avatar className="h-14 w-14">
           {user?.avatar_url ? (
@@ -89,20 +96,40 @@ export default function SettingsPage() {
         </Avatar>
         <div>
           <div className="font-semibold text-lg">{localName || "Anonymous User"}</div>
+          {oneIdDisplay ? (
+            <div className="text-sm font-medium text-foreground/80">{oneIdDisplay}</div>
+          ) : null}
           <div className="text-sm text-muted-foreground">{user?.email}</div>
         </div>
       </div>
 
-      {/* Name Change Form */}
+      <div className="p-4 border rounded-xl bg-muted/30 space-y-3">
+        <div>
+          <div className="font-medium">OneID</div>
+          <p className="text-sm text-muted-foreground mt-1">
+            Your constellation username. Claim or change it in OWeb — Kanba shows the projection here.
+          </p>
+        </div>
+        <div className="text-lg font-semibold">
+          {oneIdDisplay || "Not claimed yet"}
+        </div>
+        <Button asChild variant="outline" className="w-full sm:w-auto">
+          <a href={getOwebAccountUrl()} target="_blank" rel="noreferrer">
+            Manage OneID on OWeb
+            <ExternalLink className="ml-2 h-4 w-4" />
+          </a>
+        </Button>
+      </div>
+
       <div className="p-4 border rounded-xl bg-muted/30">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>Display name (Kanba)</FormLabel>
               <FormControl>
                 <Input
                   {...form.register("full_name", { required: "Name is required" })}
-                  placeholder="Enter your new name"
+                  placeholder="Enter your display name"
                   disabled={loading || saving}
                 />
               </FormControl>
@@ -114,6 +141,14 @@ export default function SettingsPage() {
           </form>
         </Form>
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        Billing and workspace app access are managed in{" "}
+        <Link href={getOwebAccountUrl()} className="underline" target="_blank">
+          OWeb
+        </Link>
+        . Kanba project roles stay in-app.
+      </p>
     </div>
   );
 }
