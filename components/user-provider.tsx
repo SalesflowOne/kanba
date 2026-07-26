@@ -3,11 +3,16 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { ensureKbProfile } from '@/lib/ensure-kb-profile';
+import { formatOneId, oneIdFromAuthUser } from '@/lib/oneid';
 
-// User context
+// User context — identity is OneID (constellation account), not a Kanba-only user
 interface User {
   id: string;
   email: string;
+  /** OneID handle without @ */
+  one_id?: string | null;
+  /** Display form, e.g. @alfred */
+  one_id_display?: string | null;
   full_name?: string;
   avatar_url?: string;
 }
@@ -33,15 +38,14 @@ function mapAuthUser(user: {
   email?: string | null;
   user_metadata?: Record<string, any>;
 }): User {
+  const identity = oneIdFromAuthUser(user);
   return {
-    id: user.id,
-    email: user.email || '',
-    full_name:
-      user.user_metadata?.full_name ||
-      user.user_metadata?.display_name ||
-      user.user_metadata?.name,
-    avatar_url:
-      user.user_metadata?.avatar_url || user.user_metadata?.picture,
+    id: identity.userId,
+    email: identity.email,
+    one_id: identity.oneId,
+    one_id_display: formatOneId(identity.oneId),
+    full_name: identity.displayName || undefined,
+    avatar_url: identity.avatarUrl || undefined,
   };
 }
 

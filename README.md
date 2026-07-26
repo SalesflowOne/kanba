@@ -57,6 +57,21 @@ Perfect for solo devs and small teams who want full control without unnecessary 
 
 ## 🌟 If you find this project useful, consider giving it a star! It helps others discover it too.
 
+## OWeb constellation / OneID
+
+Kanba is a satellite app in the **OWeb** multi-app ecosystem.
+
+- **OneID** = your constellation account (our Apple ID) — not a Kanba-only login
+- Shared auth: One OS Supabase (`auth.oweb.one`)
+- Domain data: namespaced `kb_*` tables
+- SSO: `/sso?launch_token=…` from the OWeb App Store
+
+Master plan (identity, invites, app grants, phases):
+
+→ [`docs/ONEID_ECOSYSTEM_MASTER_PLAN.md`](./docs/ONEID_ECOSYSTEM_MASTER_PLAN.md)
+
+Keep that doc in sync with `SalesflowOne/OWeb-Intelligence` (`docs/ONEID_ECOSYSTEM_MASTER_PLAN.md`).
+
 # Deployment Guide
 
 ## Overview

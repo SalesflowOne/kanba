@@ -111,7 +111,7 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl">Welcome back</CardTitle>
           <CardDescription>
-            Use your existing OWeb account — no Kanba signup required
+            Sign in with your OneID (OWeb account) — no separate Kanba signup
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

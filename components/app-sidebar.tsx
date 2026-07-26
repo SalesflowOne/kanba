@@ -127,7 +127,11 @@ export function AppSidebar({ onSignOut, onProjectUpdate }: AppSidebarProps) {
 
   // Kullanıcı bilgisi
   const userData = {
-    name: user?.full_name || user?.email || 'User',
+    name:
+      user?.one_id_display ||
+      user?.full_name ||
+      user?.email ||
+      'OneID',
     email: user?.email || '',
     avatar: user?.avatar_url || '',
     subscription,

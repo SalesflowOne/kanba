@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
 /**
- * Shared One OS / OWeb Supabase Auth.
+ * Shared One OS / OWeb Supabase Auth (OneID).
  * Prefer auth.oweb.one custom domain; fall back to project URL.
  * storageKey matches OWeb (`ao-supabase-auth`) so same-browser SSO
  * can share session storage when domains allow it; cross-domain launches
  * use /sso?launch_token=… from the OWeb App Store.
+ * See docs/ONEID_ECOSYSTEM_MASTER_PLAN.md.
  */
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
