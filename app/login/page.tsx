@@ -9,20 +9,22 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/lib/supabase';
-import { getOwebSignupUrl, getOwebUrl } from '@/lib/oweb';
-import { ContinueWithOweb } from '@/components/continue-with-oweb';
+import { getOwebAccountUrl, getOwebSignupUrl } from '@/lib/oweb';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import { ShineBorder } from '@/src/components/magicui/shine-border';
 
+/**
+ * Sign in on Kanba with the shared OneID / One OS auth.
+ * Stays on this origin and routes to /dashboard — does not bounce to oweb.one.
+ */
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [showLocalSignIn, setShowLocalSignIn] = useState(false);
   const router = useRouter();
   const { theme } = useTheme();
 
@@ -31,7 +33,7 @@ export default function LoginPage() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
-          router.push('/dashboard');
+          router.replace('/dashboard');
           return;
         }
       } catch (error) {
@@ -58,7 +60,7 @@ export default function LoginPage() {
         toast.error(error.message);
       } else {
         toast.success('Welcome back!');
-        router.push('/dashboard');
+        router.replace('/dashboard');
       }
     } catch {
       toast.error('An unexpected error occurred');
@@ -73,16 +75,16 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          // Shared One OS / OWeb Auth — keep redirect on this satellite origin
+          // Shared One OS auth — return to Kanba, not OWeb
           redirectTo: `${window.location.origin}/dashboard`,
         },
       });
       if (error) {
         toast.error(error.message);
+        setLoading(false);
       }
     } catch {
       toast.error('An unexpected error occurred');
-    } finally {
       setLoading(false);
     }
   };
@@ -109,44 +111,25 @@ export default function LoginPage() {
               alt="Kanba Logo"
             />
           </div>
-          <CardTitle className="text-2xl">Welcome back</CardTitle>
+          <CardTitle className="text-2xl">Sign in to Kanba</CardTitle>
           <CardDescription>
-            Sign in with your OneID (OWeb account) — no separate Kanba signup
+            Use your OneID (same Google, GitHub, or email as OWeb). You stay here
+            and land on your Kanba dashboard.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <ContinueWithOweb disabled={loading} />
-          <p className="text-xs text-center text-muted-foreground">
-            Opens{' '}
-            <a
-              href={getOwebUrl()}
-              className="text-primary hover:underline"
-              target="_blank"
-              rel="noreferrer"
-            >
-              OWeb
-            </a>{' '}
-            so you can sign in and launch Kanba from the App Store.
-          </p>
-
-          <div className="relative py-1">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">or sign in here</span>
-            </div>
-          </div>
-
           <div className="flex flex-col gap-2">
             <Button
               type="button"
-              variant="outline"
               className="w-full flex items-center justify-center gap-2"
               onClick={() => handleOAuthSignIn('google')}
               disabled={loading}
             >
-              <Image src="/google.svg" alt="Google" width={20} height={20} />
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Image src="/google.svg" alt="" width={20} height={20} />
+              )}
               Continue with Google
             </Button>
             <Button
@@ -158,7 +141,7 @@ export default function LoginPage() {
             >
               <Image
                 src="/github.svg"
-                alt="GitHub"
+                alt=""
                 width={20}
                 height={20}
                 className="dark:invert"
@@ -167,46 +150,45 @@ export default function LoginPage() {
             </Button>
           </div>
 
-          {!showLocalSignIn ? (
-            <Button
-              type="button"
-              variant="ghost"
-              className="w-full text-sm"
-              onClick={() => setShowLocalSignIn(true)}
-              disabled={loading}
-            >
-              Use email & password
+          <div className="relative py-1">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">or email</span>
+            </div>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Your OneID email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Sign in
             </Button>
-          ) : (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="Enter your OWeb email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Sign in with OWeb account
-              </Button>
-            </form>
-          )}
+          </form>
 
           <div className="pt-2 text-center text-sm space-y-2">
             <div>
@@ -215,14 +197,31 @@ export default function LoginPage() {
               </Link>
             </div>
             <div>
-              <span className="text-muted-foreground">New to OWeb? </span>
+              <span className="text-muted-foreground">New here? </span>
+              <Link href="/signup" className="text-primary hover:underline">
+                Create a OneID
+              </Link>
+            </div>
+            <p className="text-xs text-muted-foreground pt-2">
+              Prefer the control plane?{' '}
+              <a
+                href={getOwebAccountUrl()}
+                className="text-primary hover:underline"
+                target="_blank"
+                rel="noreferrer"
+              >
+                OWeb account
+              </a>
+              {' · '}
               <a
                 href={getOwebSignupUrl()}
                 className="text-primary hover:underline"
+                target="_blank"
+                rel="noreferrer"
               >
-                Create an OWeb account
+                Sign up on OWeb
               </a>
-            </div>
+            </p>
           </div>
         </CardContent>
       </Card>

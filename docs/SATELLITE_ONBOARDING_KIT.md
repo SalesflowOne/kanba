@@ -9,7 +9,7 @@
 2. **Namespace tables** — Prefix domain data (`kb_*`, `sp_*`, `yourapp_*`). Never collide with `ao_*` or Gabriel `profiles`.
 3. **Local profile projection** — Upsert `{prefix}_profiles` on first auth (`id = auth.users.id`). Do **not** add a global `auth.users` trigger into your app tables.
 4. **OneID handle** — Read `user_metadata.one_id` or `one_id_profiles`; cache on the local profile. Never invent a second username.
-5. **Continue with OWeb** — Primary CTA sends users to OWeb login/signup. Optional in-place Google/GitHub/email still uses the same Auth project.
+5. **Sign in on the satellite** — Primary CTA authenticates with shared One OS Auth **on your origin** and lands in-app. Do not bounce to `oweb.one/login` unless you have an SSO return path (OWeb `redirect` is internal-only).
 6. **App Store registration** — Add your app to `src/lib/ecosystem-apps.ts` with `app_id`, `launchUrl`, packages-by-tier.
 7. **SSO redeem** — Implement `GET /sso?launch_token=` → `POST` redeem against `ao_ecosystem_launch_tokens` (see Kanba `app/api/oweb/sso`).
 8. **Entitlements** — Gate premium features via workspace package / OWeb entitlements, not a second Stripe SKU (v1).

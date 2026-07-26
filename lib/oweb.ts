@@ -11,7 +11,11 @@ export function getOwebUrl(): string {
   ).replace(/\/$/, '');
 }
 
-/** Sign in with OneID on OWeb, then land on the App Store (launch Kanba via SSO). */
+/**
+ * OWeb App Store entry (SSO launch from control plane).
+ * Prefer in-app Kanba `/login` for product CTAs — OWeb `redirect` is internal-only
+ * and will not return users to Kanba automatically.
+ */
 export function getOwebContinueUrl(): string {
   const redirect = encodeURIComponent('/apps');
   return `${getOwebUrl()}/login?redirect=${redirect}`;
