@@ -161,7 +161,7 @@ export function Navbar({ user, onSignOut, loading = false }: NavbarProps) {
                   <Link href="/login">Sign in</Link>
                 </Button>
                 <Button asChild size="xs">
-                  <Link href="/login">Continue with OWeb</Link>
+                  <Link href="/signup">Get started</Link>
                 </Button>
               </div>
             )}

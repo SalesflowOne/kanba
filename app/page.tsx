@@ -111,7 +111,7 @@ export default function Home() {
         { text: "All Core Features", available: true },
       ],
       button: {
-        text: user ? "Go to Dashboard" : "Continue with OWeb",
+        text: user ? "Go to Dashboard" : "Sign in to Kanba",
         href: user ? "/dashboard" : "/login",
         variant: "outline" as "outline",
       },
@@ -241,7 +241,7 @@ export default function Home() {
               <>
                 <Button size="lg" asChild>
                   <Link href="/login">
-                    Continue with OWeb
+                    Sign in to Kanba
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
@@ -581,7 +581,7 @@ export default function Home() {
           <div className="mt-6 z-[50] relative">
             <Button size="lg" asChild>
               <Link href="/login" className="group flex items-center">
-                Continue with OWeb
+                Sign in to Kanba
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-2" />
               </Link>
             </Button>
