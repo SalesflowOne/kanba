@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,21 +9,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useUser } from '@/components/user-provider';
 import { toast } from 'sonner';
-import { ArrowLeft, Loader2, Plus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-
-interface Profile {
-  id: string;
-  email: string;
-  full_name: string | null;
-  subscription_status: 'free' | 'pro' | null;
-}
+import { ensureKbProfile } from '@/lib/ensure-kb-profile';
 
 export default function NewProjectPage() {
-  const { user, signOut } = useUser();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [projectCount, setProjectCount] = useState(0);
+  const { user } = useUser();
   const [projectName, setProjectName] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
   const [projectSlug, setProjectSlug] = useState('');
@@ -32,54 +24,14 @@ export default function NewProjectPage() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const router = useRouter();
-  const params = useParams();
-  const projectId = params?.id as string;
 
   useEffect(() => {
     if (!user) {
       router.push('/login');
       return;
     }
-    checkUser();
+    void ensureKbProfile(user).finally(() => setLoading(false));
   }, [user, router]);
-
-  const checkUser = async () => {
-    if (!user) return;
-    
-    try {
-      // Get user profile
-      const { data: profile } = await supabase
-        .from('kb_profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-      
-      setProfile(profile);
-
-      // Get project count
-      const { count } = await supabase
-        .from('kb_projects')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id);
-      
-      setProjectCount(count || 0);
-    } catch (error) {
-      console.error('Error:', error);
-      toast.error('Failed to load user data');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
-    router.push('/');
-  };
-
-  const canCreateProject = () => {
-    if (!profile) return false;
-    return profile.subscription_status === 'pro' || projectCount < 1;
-  };
 
   // Generate slug from project name
   const generateSlug = (name: string) => {
@@ -149,9 +101,9 @@ export default function NewProjectPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!canCreateProject()) {
-      toast.error('You have reached the free plan limit. Upgrade to Pro for unlimited projects.');
+
+    if (!user) {
+      toast.error('You must be signed in to create a project');
       return;
     }
 
@@ -173,6 +125,8 @@ export default function NewProjectPage() {
     setCreating(true);
 
     try {
+      await ensureKbProfile(user);
+
       // Create project
       const { data: project, error: projectError } = await supabase
         .from('kb_projects')
@@ -180,7 +134,7 @@ export default function NewProjectPage() {
           name: projectName,
           description: projectDescription || null,
           slug: projectSlug.trim(),
-          user_id: user!.id,
+          user_id: user.id,
         })
         .select()
         .single();
@@ -239,19 +193,6 @@ export default function NewProjectPage() {
           Set up a new Kanban project to organize your work
         </p>
       </div>
-      {/* Limit Warning */}
-      {!canCreateProject() && (
-        <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950/10 mb-6">
-          <CardContent className="pt-6">
-            <p className="text-sm text-amber-800 dark:text-amber-200">
-              You&apos;ve reached the free plan limit of 1 project. 
-              <Link href="/dashboard/billing" className="font-medium underline ml-1">
-                Upgrade to Pro
-              </Link> for unlimited projects.
-            </p>
-          </CardContent>
-        </Card>
-      )}
       {/* Form */}
       <Card>
         <CardHeader>
@@ -322,7 +263,7 @@ export default function NewProjectPage() {
             <div className="flex gap-3 pt-4">
               <Button 
                 type="submit" 
-                disabled={creating || !canCreateProject() || slugAvailable !== true || checkingSlug} 
+                disabled={creating || slugAvailable !== true || checkingSlug} 
                 className="flex-1"
               >
                 {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

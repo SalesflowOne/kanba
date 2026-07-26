@@ -11,11 +11,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { useUser } from '@/components/user-provider';
 import { toast } from 'sonner';
-import { Plus, FolderOpen, Calendar, Users, Crown, Bell, CheckSquare, User, Sun, Moon } from 'lucide-react';
+import { Plus, FolderOpen, CheckSquare, User } from 'lucide-react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { useTheme } from 'next-themes';
-
 interface Project {
   id: string;
   name: string;
@@ -55,8 +53,6 @@ export default function DashboardPage() {
   const [assignedTasks, setAssignedTasks] = useState<TaskAssignment[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
-
 
   useEffect(() => {
     if (!user) {
@@ -152,12 +148,6 @@ export default function DashboardPage() {
     router.push('/');
   };
 
-  const canCreateProject = () => {
-    if (!profile) return false;
-    const ownedProjects = projects.filter(p => p.user_id === user?.id);
-    return profile.subscription_status === 'pro' || ownedProjects.length < 1;
-  };
-
   const getProjectRole = (project: Project) => {
     if (project.user_id === user?.id) return 'owner';
     return project.project_members?.[0]?.role || 'member';
@@ -195,23 +185,9 @@ export default function DashboardPage() {
           </p>
           
         </div>
-        <div className="flex items-center space-x-4">
-          <Badge variant={profile?.subscription_status === 'pro' ? 'default' : 'secondary'}>
-            {profile?.subscription_status === 'pro' ? (
-              <><Crown className="h-3 w-3 mr-1" /> Pro</>
-            ) : (
-              'Free'
-            )}
-          </Badge>
-          {profile?.subscription_status !== 'pro' && (
-            <Button size='xs' asChild className='text-xs'>
-              <Link href="/dashboard/billing">Upgrade to Pro</Link>
-            </Button>
-          )}
-        </div>
       </div>
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between  ">
             <CardTitle className="text-sm font-medium">Total Projects</CardTitle>
@@ -234,15 +210,6 @@ export default function DashboardPage() {
             </div>            
           </CardHeader>
         </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between ">
-            <CardTitle className="text-sm font-medium">Subscription</CardTitle>
-            <div className="text-sm font-bold capitalize">
-              {profile?.subscription_status || 'Free'}
-            </div>            
-          </CardHeader>
-        </Card>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Projects */}
@@ -251,7 +218,6 @@ export default function DashboardPage() {
             <h2 className="text-xl font-semibold">Your Projects</h2>
             <Button 
               onClick={() => router.push('/dashboard/projects/new')}
-              disabled={!canCreateProject()}
               size="xs"
               className='text-xs'
             >
@@ -259,19 +225,6 @@ export default function DashboardPage() {
               New Project
             </Button>
           </div>
-
-          {!canCreateProject() && (
-            <Card className="border-amber-200 bg-amber-50 dark:bg-amber-950/10">
-              <CardContent className="pt-6">
-                <p className="text-sm text-amber-800 dark:text-amber-200">
-                  You&apos;ve reached the free plan limit of 1 project. 
-                  <Link href="/dashboard/billing" className="font-medium underline ml-1">
-                    Upgrade to Pro
-                  </Link> for unlimited projects.
-                </p>
-              </CardContent>
-            </Card>
-          )}
 
           {projects.length === 0 ? (
             <Card className="text-center py-12">
@@ -398,9 +351,9 @@ export default function DashboardPage() {
                 </Link>
               </Button>
               <Button variant="outline" className="w-full justify-start" asChild>
-                <Link href="/dashboard/billing">
-                  <Crown className="h-4 w-4 mr-2" />
-                  Manage Subscription
+                <Link href="/dashboard/bookmarks">
+                  <FolderOpen className="h-4 w-4 mr-2" />
+                  Open Bookmarks
                 </Link>
               </Button>
             </CardContent>
