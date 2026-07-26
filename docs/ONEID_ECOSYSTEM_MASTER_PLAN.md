@@ -204,6 +204,8 @@ ao_workspace_app_grants (
 
 ### Phase 1 — Canonical OneID on One OS (OWeb)
 
+**Status:** Shipped — `one_id_profiles`, claim API, signup/account UX
+
 **Ships**
 - `one_id_profiles` (or equivalent) on shared Supabase
 - Claim/change handle API + uniqueness
@@ -218,6 +220,8 @@ ao_workspace_app_grants (
 
 ### Phase 2 — Identity federation for satellites (Kanba reference)
 
+**Status:** Shipped for Kanba (projection sync + `@one_id` UI)
+
 **Ships**
 - Satellites read OneID from session/metadata; cache on local profile
 - Continue with OWeb / SSO launch path only (no app-local signup)
@@ -230,6 +234,8 @@ ao_workspace_app_grants (
 ---
 
 ### Phase 3 — Invite model (Guest vs Member)
+
+**Status:** Schema + Kanba invite defaults; provision/email hook pending
 
 **Ships**
 - Invite API: email → resolve/create OneID → grant resource role
@@ -244,6 +250,8 @@ ao_workspace_app_grants (
 
 ### Phase 4 — App grants & least privilege
 
+**Status:** Table + SSO launch gate shipped; admin UI later
+
 **Ships**
 - `ao_workspace_app_grants` + admin UI on OWeb
 - Launch path checks grant + package entitlement
@@ -257,6 +265,8 @@ ao_workspace_app_grants (
 
 ### Phase 5 — Satellite onboarding kit (for new apps)
 
+**Status:** See `docs/SATELLITE_ONBOARDING_KIT.md`
+
 **Ships**
 - Checklist + template: auth client, `*_profiles` projection, `/sso` redeem, App Store registration, entitlements adapter
 - Reference: Kanba (`kb_*`) + SchedulePoll
@@ -267,6 +277,8 @@ ao_workspace_app_grants (
 ---
 
 ### Phase 6 — Hardening & retirements
+
+**Status:** Checklist in `docs/ONEID_PHASE6_HARDENING.md`
 
 **Ships**
 - Retire per-app Stripe checkout for linked workspaces
@@ -282,17 +294,18 @@ ao_workspace_app_grants (
 ## Implementation checklist (near-term)
 
 ### OWeb-Intelligence
-- [ ] Phase 1 OneID schema + claim flow
-- [ ] Phase 3 guest vs member
-- [ ] Phase 4 app grants table + App Store launch check
+- [x] Phase 1 OneID schema + claim flow
+- [x] Phase 3 guest vs member (`member_kind`)
+- [x] Phase 4 app grants table + App Store launch check
 - [ ] Welcome email templates branded OneID / OWeb
 
 ### Kanba (this repo)
 - [x] Continue with OWeb auth UX
 - [x] Shared Auth + `kb_*` namespace + SSO redeem
 - [x] Phase 0 docs + `lib/oneid.ts` + `one_id` column
-- [ ] Display `@one_id` in sidebar/settings once Phase 1 live
-- [ ] Project invite → OneID provision hook (Phase 3)
+- [x] Display `@one_id` in sidebar/settings (sync from `one_id_profiles`)
+- [x] Project invite copy defaults to guest collaborator (Phase 3)
+- [ ] Full invite → provision OneID + email (needs OWeb invite API)
 - [ ] Stop treating `kb_profiles.subscription_status` as source of truth (prefer Workspace entitlements)
 
 ### Future apps
@@ -322,4 +335,4 @@ Locked:
 - [x] One email identity; welcome (OWeb) + invite (app)  
 - [x] Personal free Workspace for every OneID  
 
-**Next execution recommendation:** Phase **1** (canonical OneID) in OWeb, then Phase **2–3** with Kanba as the reference satellite.
+**Status update (2026-07-26):** Phases **1–5** foundations shipped across One OS + OWeb + Kanba. See `SATELLITE_ONBOARDING_KIT.md` and `ONEID_PHASE6_HARDENING.md`.

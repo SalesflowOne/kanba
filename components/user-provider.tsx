@@ -68,8 +68,15 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
-          await ensureKbProfile(user);
-          setUser(mapAuthUser(user));
+          const projected = await ensureKbProfile(user);
+          const mapped = mapAuthUser(user);
+          setUser({
+            ...mapped,
+            one_id: projected.oneId ?? mapped.one_id,
+            one_id_display: formatOneId(projected.oneId ?? mapped.one_id),
+            full_name: projected.displayName || mapped.full_name,
+            avatar_url: projected.avatarUrl || mapped.avatar_url,
+          });
           // If user exists, we can stop loading immediately for dashboard pages
           setLoading(false);
         }
@@ -87,7 +94,16 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       async (event, session) => {
         if (session?.user) {
           // Defer profile upsert so auth callback stays non-blocking
-          void ensureKbProfile(session.user);
+          void ensureKbProfile(session.user).then((projected) => {
+            const mapped = mapAuthUser(session.user);
+            setUser({
+              ...mapped,
+              one_id: projected.oneId ?? mapped.one_id,
+              one_id_display: formatOneId(projected.oneId ?? mapped.one_id),
+              full_name: projected.displayName || mapped.full_name,
+              avatar_url: projected.avatarUrl || mapped.avatar_url,
+            });
+          });
           setUser(mapAuthUser(session.user));
         } else {
           setUser(null);

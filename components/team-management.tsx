@@ -29,6 +29,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { supabase } from '@/lib/supabase';
+import { KANBA_INVITE_DEFAULTS } from '@/lib/oneid';
+import { getOwebSignupUrl } from '@/lib/oweb';
 import { toast } from 'sonner';
 import { 
   Users, 
@@ -260,10 +262,10 @@ export function TeamManagement({ projectId, userSubscriptionStatus, isProjectOwn
 
       if (!existingUser) {
         toast.error(
-          `No user found with email "${inviteEmail}". They need to create a Kanban account first.`,
+          `No OneID found for "${inviteEmail}". Invitees need an OWeb / OneID account first.`,
           {
-            description: 'Ask them to sign up first, then try adding them again.',
-            duration: 6000,
+            description: `Share ${getOwebSignupUrl()} — project invites grant guest collaborator access only (not full Workspace apps).`,
+            duration: 7000,
           }
         );
         return;
@@ -424,9 +426,11 @@ export function TeamManagement({ projectId, userSubscriptionStatus, isProjectOwn
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Invite Team Member</DialogTitle>
+                    <DialogTitle>Invite by email (OneID)</DialogTitle>
                     <DialogDescription>
-                      Search for existing Kanba users by email to add them to your project.
+                      They&apos;ll use their OneID. Default access is{' '}
+                      {KANBA_INVITE_DEFAULTS.memberKind} collaborator on this
+                      project only — not every app in your Workspace.
                     </DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleInviteMember} className="space-y-4">
