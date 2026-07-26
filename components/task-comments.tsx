@@ -56,7 +56,7 @@ export function TaskComments({ taskId, currentUserId }: TaskCommentsProps) {
   const loadComments = async () => {
     try {
       const { data: comments, error } = await supabase
-        .from('task_comments')
+        .from('kb_task_comments')
         .select(`
           *,
           profiles:user_id (
@@ -91,7 +91,7 @@ export function TaskComments({ taskId, currentUserId }: TaskCommentsProps) {
 
     try {
       const { error } = await supabase
-        .from('task_comments')
+        .from('kb_task_comments')
         .insert({
           task_id: taskId,
           user_id: currentUserId,
@@ -119,7 +119,7 @@ export function TaskComments({ taskId, currentUserId }: TaskCommentsProps) {
 
     try {
       const { error } = await supabase
-        .from('task_comments')
+        .from('kb_task_comments')
         .update({
           content: editContent.trim(),
           updated_at: new Date().toISOString(),
@@ -145,7 +145,7 @@ export function TaskComments({ taskId, currentUserId }: TaskCommentsProps) {
 
     try {
       const { error } = await supabase
-        .from('task_comments')
+        .from('kb_task_comments')
         .delete()
         .eq('id', commentId);
 

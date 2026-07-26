@@ -113,7 +113,7 @@ export default function SignUpPage() {
               </div>
           <CardTitle className="text-2xl">Welcome to Kanba</CardTitle>
           <CardDescription>
-            Create your account and get started with Kanba today
+            Use your OWeb account to get started with Kanba
           </CardDescription>
         </CardHeader>
         <CardContent>

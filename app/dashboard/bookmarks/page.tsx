@@ -34,7 +34,7 @@ export default function BookmarksPage() {
   useEffect(() => {
     if (!user) return;
     supabase
-      .from('bookmarks')
+      .from('kb_bookmarks')
       .select('*')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
@@ -54,7 +54,7 @@ export default function BookmarksPage() {
     const meta = await fetchMeta(normalizedUrl);
     const { title, icon, description } = meta || {};
     const { error: insertError, data } = await supabase
-      .from('bookmarks')
+      .from('kb_bookmarks')
       .insert({
         user_id: user.id,
         url: normalizedUrl,
@@ -78,7 +78,7 @@ export default function BookmarksPage() {
     setDeleting(bookmarkId);
     
     const { error: deleteError } = await supabase
-      .from('bookmarks')
+      .from('kb_bookmarks')
       .delete()
       .eq('id', bookmarkId)
       .eq('user_id', user.id);

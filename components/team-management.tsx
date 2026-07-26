@@ -84,7 +84,7 @@ export function TeamManagement({ projectId, userSubscriptionStatus, isProjectOwn
   const loadMembers = async () => {
     try {
       const { data: members, error } = await supabase
-        .from('project_members_with_profiles')
+        .from('kb_project_members_with_profiles')
         .select(`
           id,
           project_id,
@@ -273,7 +273,7 @@ export function TeamManagement({ projectId, userSubscriptionStatus, isProjectOwn
 
       // Check if user is already a member
       const { data: existingMember, error: memberError } = await supabase
-        .from('project_members')
+        .from('kb_project_members')
         .select('id')
         .eq('project_id', projectId)
         .eq('user_id', existingUser.id)
@@ -290,7 +290,7 @@ export function TeamManagement({ projectId, userSubscriptionStatus, isProjectOwn
 
       // Add user as project member
       const { error: inviteError } = await supabase
-        .from('project_members')
+        .from('kb_project_members')
         .insert({
           project_id: projectId,
           user_id: existingUser.id,
@@ -326,7 +326,7 @@ export function TeamManagement({ projectId, userSubscriptionStatus, isProjectOwn
 
     try {
       const { error } = await supabase
-        .from('project_members')
+        .from('kb_project_members')
         .delete()
         .eq('id', memberId);
 
@@ -343,7 +343,7 @@ export function TeamManagement({ projectId, userSubscriptionStatus, isProjectOwn
   const handleUpdateRole = async (memberId: string, newRole: 'admin' | 'member', memberName: string) => {
     try {
       const { error } = await supabase
-        .from('project_members')
+        .from('kb_project_members')
         .update({ role: newRole })
         .eq('id', memberId);
 

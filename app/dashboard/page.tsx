@@ -72,7 +72,7 @@ export default function DashboardPage() {
     try {
       // Get user profile
       const { data: profile } = await supabase
-        .from('profiles')
+        .from('kb_profiles')
         .select('*')
         .eq('id', user.id)
         .single();
@@ -81,7 +81,7 @@ export default function DashboardPage() {
 
       // Get user projects (both owned and shared)
       const { data: projects } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .select(`
           *,
           project_members!inner(role)
@@ -92,7 +92,7 @@ export default function DashboardPage() {
 
       // Get tasks assigned to the user
       const { data: tasks } = await supabase
-        .from('tasks')
+        .from('kb_tasks')
         .select(`
           id,
           title,
@@ -110,7 +110,7 @@ export default function DashboardPage() {
           tasks.map(async (task: any) => {
             // Get column info
             const { data: column } = await supabase
-              .from('columns')
+              .from('kb_columns')
               .select(`
                 name,
                 project_id
@@ -120,7 +120,7 @@ export default function DashboardPage() {
 
             // Get project info
             const { data: project } = await supabase
-              .from('projects')
+              .from('kb_projects')
               .select('id, name, slug')
               .eq('id', column?.project_id)
               .single();

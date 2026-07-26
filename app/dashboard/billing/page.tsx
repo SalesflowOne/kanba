@@ -57,7 +57,7 @@ export default function BillingPage() {
     try {
       // Get user profile
       const { data: profile } = await supabase
-        .from('profiles')
+        .from('kb_profiles')
         .select('*')
         .eq('id', user.id)
         .single();
@@ -66,7 +66,7 @@ export default function BillingPage() {
 
       // Get subscription data
       const { data: subscriptionData } = await supabase
-        .from('stripe_user_subscriptions')
+        .from('kb_stripe_user_subscriptions')
         .select('*')
         .eq('user_id', user.id)
         .maybeSingle();

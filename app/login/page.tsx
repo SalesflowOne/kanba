@@ -71,6 +71,7 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
+          // Shared One OS / OWeb Auth — keep redirect on this satellite origin
           redirectTo: `${window.location.origin}/dashboard`,
         },
       });
@@ -108,7 +109,7 @@ export default function LoginPage() {
               </div>
           <CardTitle className="text-2xl">Welcome back</CardTitle>
           <CardDescription>
-            Sign in to your Kanba account
+            Sign in with your OWeb account
           </CardDescription>
         </CardHeader>
         <CardContent>
