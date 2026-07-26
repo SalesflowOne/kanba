@@ -32,7 +32,7 @@ export default function SettingsPage() {
     async function fetchProfile() {
       if (!user?.id) return;
       const { data, error } = await supabase
-        .from("profiles")
+        .from("kb_profiles")
         .select("full_name")
         .eq("id", user.id)
         .single();
@@ -48,7 +48,7 @@ export default function SettingsPage() {
   async function onSubmit(values: { full_name: string }) {
     setSaving(true);
     const { error } = await supabase
-      .from("profiles")
+      .from("kb_profiles")
       .update({ full_name: values.full_name })
       .eq("id", user?.id);
     setSaving(false);

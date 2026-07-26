@@ -1,16 +1,11 @@
-import { createClient } from '@supabase/supabase-js';
-import type { Database } from './supabase';
+import { supabase } from './supabase';
+import { KB } from './kb-tables';
 
 // Environment configuration
 const DATABASE_PROVIDER = process.env.DATABASE_PROVIDER || 'supabase';
 const USE_POSTGRES = DATABASE_PROVIDER === 'postgresql';
 
-// Supabase client (default)
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
- 
-// PostgreSQL adapter (optional)
+// PostgreSQL adapter (optional local path)
 let postgresAdapter: any = null;
 let postgresHelpers: any = null;
 
@@ -52,144 +47,122 @@ export interface DatabaseAdapter {
   };
 }
 
-// Helper functions interface
-export interface DatabaseHelpers {
-  getProjectWithDetails: (projectId: string) => Promise<{ data: any; error: any }>;
-  getUserProjects: (userId: string) => Promise<{ data: any; error: any }>;
-  getAssignedTasks: (userId: string, limit?: number) => Promise<{ data: any; error: any }>;
-  searchUsers: (query: string, currentUserId: string, limit?: number) => Promise<{ data: any; error: any }>;
-}
+// Supabase adapter implementation (kb_* tables on One OS)
+const supabaseAdapter: DatabaseAdapter = {
+  profiles: {
+    select: (columns = '*') => supabase.from(KB.profiles).select(columns),
+    insert: (data) => supabase.from(KB.profiles).insert(data),
+    update: (data) => supabase.from(KB.profiles).update(data),
+    delete: () => supabase.from(KB.profiles).delete(),
+  },
+  projects: {
+    select: (columns = '*') => supabase.from(KB.projects).select(columns),
+    insert: (data) => supabase.from(KB.projects).insert(data),
+    update: (data) => supabase.from(KB.projects).update(data),
+    delete: () => supabase.from(KB.projects).delete(),
+  },
+  columns: {
+    select: (columns = '*') => supabase.from(KB.columns).select(columns),
+    insert: (data) => supabase.from(KB.columns).insert(data),
+    update: (data) => supabase.from(KB.columns).update(data),
+    delete: () => supabase.from(KB.columns).delete(),
+  },
+  tasks: {
+    select: (columns = '*') => supabase.from(KB.tasks).select(columns),
+    insert: (data) => supabase.from(KB.tasks).insert(data),
+    update: (data) => supabase.from(KB.tasks).update(data),
+    delete: () => supabase.from(KB.tasks).delete(),
+  },
+};
 
-// Supabase helpers implementation
-const supabaseHelpers: DatabaseHelpers = {
-  async getProjectWithDetails(projectId: string) {
-    try {
-      const { data: project, error: projectError } = await supabase
-        .from('projects')
+// Export the appropriate adapter based on environment
+export const db: DatabaseAdapter = USE_POSTGRES && postgresAdapter ? postgresAdapter : supabaseAdapter;
+
+// Helper functions for common operations
+export const dbHelpers = {
+  // Get user's projects with columns and tasks
+  async getUserProjects(userId: string) {
+    if (USE_POSTGRES && postgresHelpers) {
+      return postgresHelpers.getUserProjects(userId);
+    }
+
+    const { data: projects, error } = await supabase
+      .from(KB.projects)
+      .select('*')
+      .eq('user_id', userId)
+      .order('updated_at', { ascending: false });
+
+    if (error) throw error;
+
+    for (const project of projects || []) {
+      const { data: columns } = await supabase
+        .from(KB.columns)
         .select('*')
-        .eq('id', projectId)
-        .single();
-
-      if (projectError) throw projectError;
-
-      const { data: columns, error: columnsError } = await supabase
-        .from('columns')
-        .select('*')
-        .eq('project_id', projectId)
+        .eq('project_id', project.id)
         .order('position');
 
-      if (columnsError) throw columnsError;
-
-      const columnsWithTasks = await Promise.all(
-        columns.map(async (column) => {
-          const { data: tasks, error: tasksError } = await supabase
-            .from('tasks')
-            .select(`
-              *,
-              profiles:assigned_to (
-                id,
-                email,
-                full_name,
-                avatar_url
-              )
-            `)
+      if (columns) {
+        for (const column of columns) {
+          const { data: tasks } = await supabase
+            .from(KB.tasks)
+            .select('*')
             .eq('column_id', column.id)
             .order('position');
-
-          if (tasksError) throw tasksError;
-
-          return {
-            ...column,
-            tasks: tasks || [],
-          };
-        })
-      );
-
-      return {
-        data: {
-          ...project,
-          columns: columnsWithTasks,
-        },
-        error: null,
-      };
-    } catch (error) {
-      return { data: null, error };
+          (column as any).tasks = tasks || [];
+        }
+        (project as any).columns = columns;
+      }
     }
+
+    return projects;
   },
 
-  async getUserProjects(userId: string) {
-    try {
-      const { data: projects, error } = await supabase
-        .from('projects')
-        .select(`
-          *,
-          project_members!inner(role)
-        `)
-        .order('created_at', { ascending: false });
-
-      return { data: projects, error };
-    } catch (error) {
-      return { data: null, error };
+  // Create a new project with default columns
+  async createProject(userId: string, name: string, description?: string) {
+    if (USE_POSTGRES && postgresHelpers) {
+      return postgresHelpers.createProject(userId, name, description);
     }
+
+    const { data: project, error } = await supabase
+      .from(KB.projects)
+      .insert({
+        name,
+        description,
+        user_id: userId,
+        slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return project;
   },
 
-  async getAssignedTasks(userId: string, limit = 10) {
-    try {
-      const { data: tasks, error } = await supabase
-        .from('tasks')
-        .select(`
-          id,
-          title,
-          priority,
-          due_date,
-          column_id
-        `)
-        .eq('assigned_to', userId)
-        .order('created_at', { ascending: false })
-        .limit(limit);
-
-      return { data: tasks, error };
-    } catch (error) {
-      return { data: null, error };
+  // Update task position (for drag and drop)
+  async updateTaskPosition(taskId: string, columnId: string, position: number) {
+    if (USE_POSTGRES && postgresHelpers) {
+      return postgresHelpers.updateTaskPosition(taskId, columnId, position);
     }
+
+    const { error } = await supabase
+      .from(KB.tasks)
+      .update({ column_id: columnId, position })
+      .eq('id', taskId);
+
+    if (error) throw error;
   },
 
-  async searchUsers(query: string, currentUserId: string, limit = 10) {
-    try {
-      const { data: users, error } = await supabase
-        .from('user_search')
-        .select('id, email, full_name, avatar_url')
-        .or(`email.ilike.%${query}%,full_name.ilike.%${query}%`)
-        .neq('id', currentUserId)
-        .limit(limit);
+  // Search users (for team invites) — shared One OS auth.users via kb_user_search
+  async searchUsers(query: string) {
+    const { data, error } = await supabase
+      .from(KB.userSearch)
+      .select('*')
+      .ilike('email', `%${query}%`)
+      .limit(10);
 
-      return { data: users, error };
-    } catch (error) {
-      return { data: null, error };
-    }
+    if (error) throw error;
+    return data;
   },
 };
 
-// Export the appropriate database adapter and helpers
-export const db: DatabaseAdapter = USE_POSTGRES && postgresAdapter ? postgresAdapter : supabase;
-export const dbHelpers: DatabaseHelpers = USE_POSTGRES && postgresHelpers ? postgresHelpers : supabaseHelpers;
-
-// Export database provider info
-export const databaseConfig = {
-  provider: DATABASE_PROVIDER,
-  isPostgres: USE_POSTGRES,
-  isSupabase: !USE_POSTGRES,
-};
-
-// Utility function to check if PostgreSQL is available
-export const isPostgresAvailable = () => {
-  return USE_POSTGRES && postgresAdapter !== null;
-};
-
-// Utility function to get current database provider
-export const getDatabaseProvider = () => {
-  return DATABASE_PROVIDER;
-};
-
-// Export types for compatibility
-export type { Database }; 
+export { USE_POSTGRES, DATABASE_PROVIDER };

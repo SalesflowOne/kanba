@@ -50,7 +50,7 @@ export function ActivityFeed({ projectId, limit = 20 }: ActivityFeedProps) {
   const loadActivities = async () => {
     try {
       let query = supabase
-        .from('activity_logs')
+        .from('kb_activity_logs')
         .select(`
           *,
           profiles:user_id (

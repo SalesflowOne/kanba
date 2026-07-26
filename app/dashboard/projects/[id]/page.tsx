@@ -137,7 +137,7 @@ export default function ProjectPage() {
     try {
       // Get user profile
       const { data: profile } = await supabase
-        .from('profiles')
+        .from('kb_profiles')
         .select('*')
         .eq('id', user.id)
         .single();
@@ -157,7 +157,7 @@ export default function ProjectPage() {
     try {
       // Get project by slug
       const { data: project, error: projectError } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .select('*')
         .eq('slug', projectId)
         .single();
@@ -170,7 +170,7 @@ export default function ProjectPage() {
 
       // Get columns with tasks
       const { data: columns, error: columnsError } = await supabase
-        .from('columns')
+        .from('kb_columns')
         .select('*')
         .eq('project_id', project?.id)
         .order('position');
@@ -181,7 +181,7 @@ export default function ProjectPage() {
       const columnsWithTasks = await Promise.all(
         columns.map(async (column) => {
           const { data: tasks, error: tasksError } = await supabase
-            .from('tasks')
+            .from('kb_tasks')
             .select(`
               *,
               profiles:assigned_to (
@@ -214,7 +214,7 @@ export default function ProjectPage() {
   const loadProjectMembers = async () => {
     try {
       const { data: members, error } = await supabase
-        .from('project_members')
+        .from('kb_project_members')
         .select(`
           *,
           profiles:user_id (
@@ -254,7 +254,7 @@ export default function ProjectPage() {
       const nextPosition = column ? column.tasks.length : 0;
 
       const { data: task, error } = await supabase
-        .from('tasks')
+        .from('kb_tasks')
         .insert({
           title: taskTitle.trim(),
           description: taskDescription.trim() || null,
@@ -299,7 +299,7 @@ export default function ProjectPage() {
 
     try {
       const { error } = await supabase
-        .from('tasks')
+        .from('kb_tasks')
         .update({
           title: taskTitle.trim(),
           description: taskDescription.trim() || null,
@@ -337,7 +337,7 @@ export default function ProjectPage() {
 
     try {
       const { error } = await supabase
-        .from('tasks')
+        .from('kb_tasks')
         .delete()
         .eq('id', taskId);
 
@@ -354,7 +354,7 @@ export default function ProjectPage() {
   const handleToggleDone = async (taskId: string, isDone: boolean) => {
     try {
       const { error } = await supabase
-        .from('tasks')
+        .from('kb_tasks')
         .update({
           is_done: isDone,
           updated_by: user!.id,
@@ -385,7 +385,7 @@ export default function ProjectPage() {
       const nextPosition = columns.length;
 
       const { data: column, error } = await supabase
-        .from('columns')
+        .from('kb_columns')
         .insert({
           name: columnName.trim(),
           project_id: project?.id,
@@ -426,7 +426,7 @@ export default function ProjectPage() {
 
     try {
       const { error } = await supabase
-        .from('columns')
+        .from('kb_columns')
         .update({
           name: columnName.trim(),
           updated_by: user!.id,
@@ -455,7 +455,7 @@ export default function ProjectPage() {
   const handleDeleteColumn = async (columnId: string) => {
     try {
       const { error } = await supabase
-        .from('columns')
+        .from('kb_columns')
         .delete()
         .eq('id', columnId);
 
@@ -481,7 +481,7 @@ export default function ProjectPage() {
       const newSlug = generateSlug(projectName);
       
       const { error } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .update({
           name: projectName.trim(),
           description: projectDescription.trim() || null,
@@ -517,7 +517,7 @@ export default function ProjectPage() {
       if (columns.length > 0) {
         const columnIds = columns.map(col => col.id);
         const { error: tasksError } = await supabase
-          .from('tasks')
+          .from('kb_tasks')
           .delete()
           .in('column_id', columnIds);
 
@@ -526,7 +526,7 @@ export default function ProjectPage() {
 
       // Then, delete all columns in the project
       const { error: columnsError } = await supabase
-        .from('columns')
+        .from('kb_columns')
         .delete()
         .eq('project_id', project.id);
 
@@ -534,7 +534,7 @@ export default function ProjectPage() {
 
       // Delete project members
       const { error: membersError } = await supabase
-        .from('project_members')
+        .from('kb_project_members')
         .delete()
         .eq('project_id', project.id);
 
@@ -542,7 +542,7 @@ export default function ProjectPage() {
 
       // Finally, delete the project
       const { error: projectError } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .delete()
         .eq('id', project.id);
 
@@ -637,7 +637,7 @@ export default function ProjectPage() {
     if (!token) {
       token = nanoid(16);
       const { error } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .update({ public_share_token: token })
         .eq('id', project.id);
       if (error) {
@@ -699,7 +699,7 @@ export default function ProjectPage() {
       // Update database
       const updatePromises = newTasks.map((task, index) =>
         supabase
-          .from('tasks')
+          .from('kb_tasks')
           .update({ position: index, updated_by: user!.id })
           .eq('id', task.id)
       );
@@ -732,7 +732,7 @@ export default function ProjectPage() {
       try {
         // 1. Update moved task's column and position
         await supabase
-          .from('tasks')
+          .from('kb_tasks')
           .update({
             column_id: destination.droppableId,
             position: destination.index,
@@ -743,7 +743,7 @@ export default function ProjectPage() {
         // 2. Update positions in the source column
         const sourceUpdatePromises = startTasks.map((task, index) =>
           supabase
-            .from('tasks')
+            .from('kb_tasks')
             .update({ position: index, updated_by: user!.id })
             .eq('id', task.id)
         );
@@ -751,7 +751,7 @@ export default function ProjectPage() {
         // 3. Update positions in the destination column
         const finishUpdatePromises = finishTasks.map((task, index) =>
           supabase
-            .from('tasks')
+            .from('kb_tasks')
             .update({ position: index, updated_by: user!.id })
             .eq('id', task.id)
         );

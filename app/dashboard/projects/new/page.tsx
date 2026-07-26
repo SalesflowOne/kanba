@@ -49,7 +49,7 @@ export default function NewProjectPage() {
     try {
       // Get user profile
       const { data: profile } = await supabase
-        .from('profiles')
+        .from('kb_profiles')
         .select('*')
         .eq('id', user.id)
         .single();
@@ -58,7 +58,7 @@ export default function NewProjectPage() {
 
       // Get project count
       const { count } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', user.id);
       
@@ -102,7 +102,7 @@ export default function NewProjectPage() {
     setCheckingSlug(true);
     try {
       const { data, error } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .select('id')
         .eq('slug', slug.trim())
         .single();
@@ -175,7 +175,7 @@ export default function NewProjectPage() {
     try {
       // Create project
       const { data: project, error: projectError } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .insert({
           name: projectName,
           description: projectDescription || null,
@@ -195,7 +195,7 @@ export default function NewProjectPage() {
       ];
 
       const { error: columnsError } = await supabase
-        .from('columns')
+        .from('kb_columns')
         .insert(
           defaultColumns.map(col => ({
             ...col,

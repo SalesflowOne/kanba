@@ -23,7 +23,7 @@ export default function SharePage({ params }: { params: { token: string } }) {
   useEffect(() => {
     async function fetchData() {
       const { data: project } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .select('*')
         .eq('public_share_token', params.token)
         .single();
@@ -34,7 +34,7 @@ export default function SharePage({ params }: { params: { token: string } }) {
       setProject(project);
 
       const { data: columns } = await supabase
-        .from('columns')
+        .from('kb_columns')
         .select('*')
         .eq('project_id', project.id)
         .order('position');
@@ -46,7 +46,7 @@ export default function SharePage({ params }: { params: { token: string } }) {
       const columnsWithTasks = await Promise.all(
         columns.map(async (column: any) => {
           const { data: tasks } = await supabase
-            .from('tasks')
+            .from('kb_tasks')
             .select('*')
             .eq('column_id', column.id)
             .order('position');

@@ -123,7 +123,7 @@ export async function exampleComplexQueries() {
 export async function exampleMigration() {
   // OLD WAY (Supabase only):
   // const { data, error } = await supabase
-  //   .from('projects')
+  //   .from('kb_projects')
   //   .select('*')
   //   .eq('user_id', userId);
   

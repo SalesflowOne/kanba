@@ -1,14 +1,38 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+/**
+ * Shared One OS / OWeb Supabase Auth.
+ * Prefer auth.oweb.one custom domain; fall back to project URL.
+ * storageKey matches OWeb (`ao-supabase-auth`) so same-browser SSO
+ * can share session storage when domains allow it; cross-domain launches
+ * use /sso?launch_token=… from the OWeb App Store.
+ */
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  process.env.SUPABASE_URL ||
+  '';
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  '';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const isBrowser = typeof window !== 'undefined';
+
+export const supabase = createClient(supabaseUrl || 'https://auth.oweb.one', supabaseAnonKey || 'public-anon-key', {
+  auth: {
+    persistSession: isBrowser,
+    autoRefreshToken: isBrowser,
+    detectSessionInUrl: isBrowser,
+    storage: isBrowser ? window.localStorage : undefined,
+    storageKey: 'ao-supabase-auth',
+  },
+});
 
 export type Database = {
   public: {
     Tables: {
-      profiles: {
+      kb_profiles: {
         Row: {
           id: string;
           email: string;
@@ -36,93 +60,6 @@ export type Database = {
           avatar_url?: string | null;
           subscription_status?: 'free' | 'pro' | null;
           stripe_customer_id?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
-      projects: {
-        Row: {
-          id: string;
-          name: string;
-          description: string | null;
-          user_id: string;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          description?: string | null;
-          user_id: string;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          description?: string | null;
-          user_id?: string;
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
-      columns: {
-        Row: {
-          id: string;
-          name: string;
-          project_id: string;
-          position: number;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          name: string;
-          project_id: string;
-          position: number;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          project_id?: string;
-          position?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
-      tasks: {
-        Row: {
-          id: string;
-          title: string;
-          description: string | null;
-          column_id: string;
-          position: number;
-          priority: 'low' | 'medium' | 'high';
-          due_date: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          title: string;
-          description?: string | null;
-          column_id: string;
-          position: number;
-          priority?: 'low' | 'medium' | 'high';
-          due_date?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          title?: string;
-          description?: string | null;
-          column_id?: string;
-          position?: number;
-          priority?: 'low' | 'medium' | 'high';
-          due_date?: string | null;
           created_at?: string;
           updated_at?: string;
         };

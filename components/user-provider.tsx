@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { ensureKbProfile } from '@/lib/ensure-kb-profile';
 
 // User context
 interface User {
@@ -27,6 +28,23 @@ export function useUser() {
   return context;
 }
 
+function mapAuthUser(user: {
+  id: string;
+  email?: string | null;
+  user_metadata?: Record<string, any>;
+}): User {
+  return {
+    id: user.id,
+    email: user.email || '',
+    full_name:
+      user.user_metadata?.full_name ||
+      user.user_metadata?.display_name ||
+      user.user_metadata?.name,
+    avatar_url:
+      user.user_metadata?.avatar_url || user.user_metadata?.picture,
+  };
+}
+
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,12 +64,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
-          setUser({
-            id: user.id,
-            email: user.email || '',
-            full_name: user.user_metadata?.full_name,
-            avatar_url: user.user_metadata?.avatar_url,
-          });
+          await ensureKbProfile(user);
+          setUser(mapAuthUser(user));
           // If user exists, we can stop loading immediately for dashboard pages
           setLoading(false);
         }
@@ -68,12 +82,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (session?.user) {
-          setUser({
-            id: session.user.id,
-            email: session.user.email || '',
-            full_name: session.user.user_metadata?.full_name,
-            avatar_url: session.user.user_metadata?.avatar_url,
-          });
+          // Defer profile upsert so auth callback stays non-blocking
+          void ensureKbProfile(session.user);
+          setUser(mapAuthUser(session.user));
         } else {
           setUser(null);
         }

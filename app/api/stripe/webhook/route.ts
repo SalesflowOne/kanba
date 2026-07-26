@@ -1,16 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import Stripe from 'stripe';
-
-// Create a Supabase client with service role for server-side operations
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
 
 export async function POST(request: NextRequest) {
   try {
+    const supabaseAdmin = getSupabaseAdmin();
     const body = await request.text();
     const signature = request.headers.get('stripe-signature');
 
@@ -129,7 +124,7 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
     } = session;
 
     const { error: orderError } = await supabaseAdmin
-      .from('stripe_orders')
+      .from('kb_stripe_orders')
       .insert({
         checkout_session_id,
         payment_intent_id: payment_intent as string,
@@ -193,7 +188,7 @@ async function syncCustomerFromStripe(customerId: string) {
       
       // Update subscription record
       const { error: noSubError } = await supabaseAdmin
-        .from('stripe_subscriptions')
+        .from('kb_stripe_subscriptions')
         .upsert(
           {
             customer_id: customerId,
@@ -236,7 +231,7 @@ async function syncCustomerFromStripe(customerId: string) {
     }
 
     const { error: subError } = await supabaseAdmin
-      .from('stripe_subscriptions')
+      .from('kb_stripe_subscriptions')
       .upsert(subscriptionData, {
         onConflict: 'customer_id',
       });
@@ -264,7 +259,7 @@ async function updateUserSubscriptionStatus(customerId: string, status: 'free' |
 
     // Find the user_id from the stripe_customers table
     const { data: customerData, error: customerError } = await supabaseAdmin
-      .from('stripe_customers')
+      .from('kb_stripe_customers')
       .select('user_id')
       .eq('customer_id', customerId)
       .is('deleted_at', null)
@@ -279,7 +274,7 @@ async function updateUserSubscriptionStatus(customerId: string, status: 'free' |
 
     // Update the user's subscription status in the profiles table
     const { error: profileError } = await supabaseAdmin
-      .from('profiles')
+      .from('kb_profiles')
       .update({ 
         subscription_status: status,
         updated_at: new Date().toISOString()

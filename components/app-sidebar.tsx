@@ -115,7 +115,7 @@ export function AppSidebar({ onSignOut, onProjectUpdate }: AppSidebarProps) {
   useEffect(() => {
     if (user?.id) {
       supabase
-        .from('profiles')
+        .from('kb_profiles')
         .select('subscription_status')
         .eq('id', user.id)
         .single()
@@ -176,7 +176,7 @@ export function AppSidebar({ onSignOut, onProjectUpdate }: AppSidebarProps) {
     try {
       // Get projects owned by user
       const { data: projects, error } = await supabase
-        .from('projects')
+        .from('kb_projects')
         .select('id, name, slug, user_id')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })

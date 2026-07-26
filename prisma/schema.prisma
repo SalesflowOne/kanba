@@ -74,7 +74,7 @@ model Profile {
   created_columns  Column[]        @relation("ColumnCreator")
   updated_columns  Column[]        @relation("ColumnUpdater")
 
-  @@map("profiles")
+  @@map("kb_profiles")
 }
 
 model Project {
@@ -98,7 +98,7 @@ model Project {
   activity_logs   ActivityLog[]
   bookmarks       Bookmark[]
 
-  @@map("projects")
+  @@map("kb_projects")
 }
 
 model Column {
@@ -117,7 +117,7 @@ model Column {
   updater Profile? @relation("ColumnUpdater", fields: [updated_by], references: [id])
   tasks   Task[]
 
-  @@map("columns")
+  @@map("kb_columns")
 }
 
 model Task {
@@ -143,7 +143,7 @@ model Task {
   task_comments      TaskComment[]
   task_activity_logs ActivityLog[] @relation("TaskActivityLog")
 
-  @@map("tasks")
+  @@map("kb_tasks")
 }
 
 model TaskComment {
@@ -158,7 +158,7 @@ model TaskComment {
   task Task    @relation(fields: [task_id], references: [id], onDelete: Cascade)
   user Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  @@map("task_comments")
+  @@map("kb_task_comments")
 }
 
 model ProjectMember {
@@ -174,7 +174,7 @@ model ProjectMember {
   user    Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([project_id, user_id])
-  @@map("project_members")
+  @@map("kb_project_members")
 }
 
 model ActivityLog {
@@ -192,7 +192,7 @@ model ActivityLog {
   user    Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
   task    Task?   @relation("TaskActivityLog", fields: [entity_id], references: [id])
 
-  @@map("activity_logs")
+  @@map("kb_activity_logs")
 }
 
 model Notification {
@@ -208,7 +208,7 @@ model Notification {
   // Relations
   user Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  @@map("notifications")
+  @@map("kb_notifications")
 }
 
 model Bookmark {
@@ -222,7 +222,7 @@ model Bookmark {
   project Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
 
   @@unique([user_id, project_id])
-  @@map("bookmarks")
+  @@map("kb_bookmarks")
 }
 
 // Stripe Integration Models
@@ -234,7 +234,7 @@ model StripeCustomer {
   updated_at  DateTime  @updatedAt
   deleted_at  DateTime?
 
-  @@map("stripe_customers")
+  @@map("kb_stripe_customers")
 }
 
 model StripeSubscription {
@@ -252,7 +252,7 @@ model StripeSubscription {
   updated_at           DateTime                 @updatedAt
   deleted_at           DateTime?
 
-  @@map("stripe_subscriptions")
+  @@map("kb_stripe_subscriptions")
 }
 
 model StripeOrder {
@@ -269,5 +269,5 @@ model StripeOrder {
   updated_at          DateTime          @updatedAt
   deleted_at          DateTime?
 
-  @@map("stripe_orders")
+  @@map("kb_stripe_orders")
 }

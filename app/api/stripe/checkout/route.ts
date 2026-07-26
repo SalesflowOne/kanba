@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
-import { createClient } from '@supabase/supabase-js';
-
-// Create a Supabase client with service role for server-side operations
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+import { getSupabaseAdmin } from '@/lib/supabase-admin';
 
 export async function POST(request: NextRequest) {
   try {
+    const supabaseAdmin = getSupabaseAdmin();
     const { price_id, success_url, cancel_url, mode } = await request.json();
 
     // Validate required parameters
@@ -53,7 +48,7 @@ export async function POST(request: NextRequest) {
 
     // Check if customer exists in our database
     const { data: customer, error: getCustomerError } = await supabaseAdmin
-      .from('stripe_customers')
+      .from('kb_stripe_customers')
       .select('customer_id')
       .eq('user_id', user.id)
       .is('deleted_at', null)
@@ -84,7 +79,7 @@ export async function POST(request: NextRequest) {
 
       // Save customer mapping in database
       const { error: createCustomerError } = await supabaseAdmin
-        .from('stripe_customers')
+        .from('kb_stripe_customers')
         .insert({
           user_id: user.id,
           customer_id: newCustomer.id,
@@ -109,7 +104,7 @@ export async function POST(request: NextRequest) {
       // Create subscription record if needed
       if (mode === 'subscription') {
         const { error: createSubscriptionError } = await supabaseAdmin
-          .from('stripe_subscriptions')
+          .from('kb_stripe_subscriptions')
           .insert({
             customer_id: newCustomer.id,
             status: 'not_started',
@@ -132,7 +127,7 @@ export async function POST(request: NextRequest) {
       // Ensure subscription record exists for existing customer
       if (mode === 'subscription') {
         const { data: subscription, error: getSubscriptionError } = await supabaseAdmin
-          .from('stripe_subscriptions')
+          .from('kb_stripe_subscriptions')
           .select('status')
           .eq('customer_id', customerId)
           .maybeSingle();
@@ -147,7 +142,7 @@ export async function POST(request: NextRequest) {
 
         if (!subscription) {
           const { error: createSubscriptionError } = await supabaseAdmin
-            .from('stripe_subscriptions')
+            .from('kb_stripe_subscriptions')
             .insert({
               customer_id: customerId,
               status: 'not_started',

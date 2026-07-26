@@ -62,7 +62,7 @@ export function Notifications({ userId }: NotificationsProps) {
         {
           event: "*",
           schema: "public",
-          table: "notifications",
+          table: "kb_notifications",
           filter: `user_id=eq.${userId}`,
         },
         () => {
@@ -79,7 +79,7 @@ export function Notifications({ userId }: NotificationsProps) {
   const loadNotifications = async () => {
     try {
       const { data: notifications, error } = await supabase
-        .from("notifications")
+        .from("kb_notifications")
         .select("*")
         .eq("user_id", userId)
         .order("created_at", { ascending: false })
@@ -99,7 +99,7 @@ export function Notifications({ userId }: NotificationsProps) {
   const markAsRead = async (notificationId: string) => {
     try {
       const { error } = await supabase
-        .from("notifications")
+        .from("kb_notifications")
         .update({ read: true })
         .eq("id", notificationId);
 
@@ -117,7 +117,7 @@ export function Notifications({ userId }: NotificationsProps) {
   const markAllAsRead = async () => {
     try {
       const { error } = await supabase
-        .from("notifications")
+        .from("kb_notifications")
         .update({ read: true })
         .eq("user_id", userId)
         .eq("read", false);
@@ -136,7 +136,7 @@ export function Notifications({ userId }: NotificationsProps) {
   const deleteNotification = async (notificationId: string) => {
     try {
       const { error } = await supabase
-        .from("notifications")
+        .from("kb_notifications")
         .delete()
         .eq("id", notificationId);
 
